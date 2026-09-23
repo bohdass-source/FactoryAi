@@ -1,0 +1,96 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-factoryai}
+      POSTGRES_USER: ${POSTGRES_USER:-factoryai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-factoryai}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-factoryai} -d ${POSTGRES_DB:-factoryai}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build: ./apps/api
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-factoryai}:${POSTGRES_PASSWORD:-factoryai}@postgres:5432/${POSTGRES_DB:-factoryai}
+      JWT_SECRET: ${JWT_SECRET:-development-only-factoryai-secret-change-me-32-bytes}
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: ./apps/api
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-factoryai}:${POSTGRES_PASSWORD:-factoryai}@postgres:5432/${POSTGRES_DB:-factoryai}
+      JWT_SECRET: ${JWT_SECRET:-development-only-factoryai-secret-change-me-32-bytes}
+      AI_PROVIDER: ${AI_PROVIDER:-external}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL:-}
+      N8N_WEBHOOK_TIMEOUT_SECONDS: ${N8N_WEBHOOK_TIMEOUT_SECONDS:-5}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      RAG_TOP_K: ${RAG_TOP_K:-5}
+      RAG_RELEVANCE_THRESHOLD: ${RAG_RELEVANCE_THRESHOLD:-0.0}
+      RAG_MAX_CONTEXT_CHARS: ${RAG_MAX_CONTEXT_CHARS:-12000}
+      ASSISTANT_HISTORY_MESSAGES: ${ASSISTANT_HISTORY_MESSAGES:-10}
+      SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-factoryai-demo-password}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  web:
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  n8n:
+    image: n8nio/n8n:1.107.3
+    profiles: ["n8n"]
+    ports:
+      - "${N8N_PORT:-5678}:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider --quiet http://127.0.0.1:5678/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 10
+
+volumes:
+  postgres_data:
+  uploads_data:
+  n8n_data:

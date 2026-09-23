@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+uploads/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+*.py[cod]
+*.egg-info/
+tests/
+.git/
+.github/
+.DS_Store

@@ -11,3 +11,27 @@ node_modules/
 dist/
 uploads/
 *.py[cod]
+/.coverage
+/coverage.xml
+/htmlcov/
+/playwright-report/
+/test-results/
+
+# Coverage artifacts
+.coverage
+coverage.xml
+htmlcov/
+
+# Python package metadata
+*.egg-info/
+
+# Playwright artifacts
+playwright-report/
+test-results/
+
+# Local backup files
+*.bak
+
+# TypeScript / Next.js generated files
+*.tsbuildinfo
+next-env.d.ts

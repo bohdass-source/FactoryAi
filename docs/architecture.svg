@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1050" viewBox="0 0 1800 1050" role="img" aria-labelledby="title desc">
+  <title id="title">FactoryAI architecture</title>
+  <desc id="desc">FactoryAI browser, Next.js frontend, FastAPI backend, PostgreSQL with pgvector, document pipeline, LangGraph AI orchestration, LLM provider, optional n8n automation, Docker Compose and GitHub Actions CI.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8faf6"/><stop offset="1" stop-color="#eef3ed"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#17211f" flood-opacity=".10"/></filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#536862"/></marker>
+    <marker id="arrowDashed" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a7ab0"/></marker>
+    <style>
+      .title{font:800 30px Manrope,Arial,sans-serif;fill:#17211f}.subtitle{font:500 14px Manrope,Arial,sans-serif;fill:#71807b}.label{font:800 18px Manrope,Arial,sans-serif;fill:#17211f}.small{font:500 13px Manrope,Arial,sans-serif;fill:#52635c}.mono{font:500 11px 'DM Mono',monospace;letter-spacing:.06em;fill:#71807b}.box{stroke-width:1.5;rx:14;filter:url(#shadow)}.frontend{fill:#e7f0f8;stroke:#91b4cf}.backend{fill:#e4f0e4;stroke:#9ab99a}.data{fill:#fff0df;stroke:#dbad70}.ai{fill:#eee8f7;stroke:#ad9bc9}.external{fill:#f4eee8;stroke:#c8aa8d}.infra{fill:#e9edeb;stroke:#aebbb5}.inner{fill:#fff;stroke:#cfdcd3;stroke-width:1;rx:9}.arrow{stroke:#536862;stroke-width:2.2;fill:none;marker-end:url(#arrow)}.dashed{stroke:#8a7ab0;stroke-width:2;stroke-dasharray:8 7;fill:none;marker-end:url(#arrowDashed)}.pill{fill:#fff;stroke:#cfdcd3;stroke-width:1;rx:12}.pilltext{font:600 11px Manrope,Arial,sans-serif;fill:#52635c}
+    </style>
+  </defs>
+  <rect width="1800" height="1050" fill="url(#bg)"/>
+  <text x="80" y="62" class="title">FactoryAI architecture</text>
+  <text x="80" y="90" class="subtitle">Industrial maintenance intelligence | modular monolith | current implementation</text>
+  <text x="1710" y="62" text-anchor="end" class="mono">PHASE 33 / CURRENT STATE</text>
+
+  <rect x="650" y="120" width="500" height="92" class="box frontend"/>
+  <text x="900" y="151" text-anchor="middle" class="label">User / Browser</text>
+  <text x="900" y="177" text-anchor="middle" class="small">Operators and maintenance engineers</text>
+  <rect x="795" y="188" width="210" height="22" class="pill"/>
+  <text x="900" y="203" text-anchor="middle" class="pilltext">HTTPS / browser session</text>
+
+  <rect x="430" y="260" width="940" height="150" class="box frontend"/>
+  <text x="470" y="294" class="label">Frontend</text>
+  <text x="470" y="320" class="small">Next.js 15 / React 19 / TypeScript</text>
+  <rect x="470" y="344" width="840" height="42" class="inner"/>
+  <text x="490" y="370" class="small">Authentication</text><text x="640" y="370" class="small">Dashboard</text><text x="760" y="370" class="small">Machines</text><text x="890" y="370" class="small">Maintenance</text><text x="1050" y="370" class="small">Documents</text><text x="1190" y="370" class="small">Assistant / Analytics</text>
+  <text x="1320" y="294" text-anchor="end" class="mono">httpOnly JWT cookie</text>
+
+  <rect x="650" y="452" width="500" height="64" class="box external"/>
+  <text x="900" y="480" text-anchor="middle" class="label">REST /api/v1</text>
+  <text x="900" y="501" text-anchor="middle" class="small">Authenticated application boundary</text>
+
+  <rect x="230" y="558" width="1340" height="178" class="box backend"/>
+  <text x="270" y="594" class="label">Backend</text>
+  <text x="270" y="620" class="small">FastAPI / Pydantic / async SQLAlchemy</text>
+  <rect x="270" y="646" width="270" height="62" class="inner"/><text x="405" y="672" text-anchor="middle" class="small">API modules</text><text x="405" y="694" text-anchor="middle" class="mono">Auth | Machines | Maintenance</text>
+  <rect x="570" y="646" width="270" height="62" class="inner"/><text x="705" y="672" text-anchor="middle" class="small">Services</text><text x="705" y="694" text-anchor="middle" class="mono">business rules | events</text>
+  <rect x="870" y="646" width="270" height="62" class="inner"/><text x="1005" y="672" text-anchor="middle" class="small">Repositories</text><text x="1005" y="694" text-anchor="middle" class="mono">queries | persistence</text>
+  <rect x="1170" y="646" width="350" height="62" class="inner"/><text x="1345" y="672" text-anchor="middle" class="small">Documents | Analytics | AI APIs</text><text x="1345" y="694" text-anchor="middle" class="mono">protected route surface</text>
+
+  <rect x="80" y="800" width="480" height="176" class="box data"/>
+  <text x="115" y="836" class="label">Data layer</text>
+  <rect x="115" y="858" width="410" height="88" class="inner"/><text x="320" y="884" text-anchor="middle" class="label">PostgreSQL 16 + pgvector</text><text x="320" y="908" text-anchor="middle" class="small">relational data | conversations/messages</text><text x="320" y="928" text-anchor="middle" class="small">document metadata/chunks | embeddings</text>
+
+  <rect x="610" y="800" width="520" height="176" class="box data"/>
+  <text x="645" y="836" class="label">Document pipeline</text>
+  <rect x="645" y="858" width="450" height="88" class="inner"/><text x="870" y="883" text-anchor="middle" class="small">PDF upload → validate ≤25MB → BackgroundTask (MVP)</text><text x="870" y="907" text-anchor="middle" class="small">pypdf → clean/chunk → embeddings</text><text x="870" y="929" text-anchor="middle" class="mono">uploads volume → PostgreSQL / pgvector</text>
+
+  <rect x="1180" y="800" width="540" height="176" class="box ai"/>
+  <text x="1215" y="836" class="label">AI orchestration</text>
+  <rect x="1215" y="858" width="220" height="88" class="inner"/><text x="1325" y="883" text-anchor="middle" class="small">LangGraph Router</text><text x="1325" y="907" text-anchor="middle" class="mono">RAG | DATABASE | HYBRID</text><text x="1325" y="929" text-anchor="middle" class="small">approved read-only SQL tools</text>
+  <rect x="1460" y="858" width="220" height="88" class="inner"/><text x="1570" y="883" text-anchor="middle" class="small">Maintenance Agent</text><text x="1570" y="907" text-anchor="middle" class="mono">fixed workflow</text><text x="1570" y="929" text-anchor="middle" class="small">history + tickets + docs</text>
+
+  <rect x="80" y="1010" width="1640" height="1" fill="#cfdcd3"/>
+  <rect x="80" y="1020" width="500" height="28" class="box infra"/><text x="330" y="1040" text-anchor="middle" class="small">Docker Compose: postgres | migrate | api | web | optional n8n</text>
+  <rect x="650" y="1020" width="500" height="28" class="box infra"/><text x="900" y="1040" text-anchor="middle" class="small">GitHub Actions CI: migrations | pytest/coverage | lint | typecheck | build</text>
+  <rect x="1220" y="1020" width="500" height="28" class="box infra"/><text x="1470" y="1040" text-anchor="middle" class="small">Alembic migrations → PostgreSQL schema</text>
+
+  <path d="M900 212 V260" class="arrow"/><text x="920" y="240" class="mono">HTTPS</text>
+  <path d="M900 410 V452" class="arrow"/><text x="920" y="438" class="mono">REST</text>
+  <path d="M900 516 V558" class="arrow"/>
+  <path d="M500 736 V800" class="arrow"/><path d="M870 736 V800" class="arrow"/><path d="M1260 736 V800" class="arrow"/>
+  <path d="M560 888 H610" class="arrow"/><text x="570" y="875" class="mono">chunks</text>
+  <path d="M1130 888 H1180" class="arrow"/><text x="1140" y="875" class="mono">context</text>
+  <path d="M1130 924 H1180" class="arrow"/><text x="1140" y="950" class="mono">vectors</text>
+  <path d="M1435 888 H1460" class="arrow"/>
+  <path d="M1320 800 V736" class="arrow"/>
+  <path d="M1470 800 V736" class="arrow"/>
+  <path d="M1570 858 V760 H1345 V736" class="arrow"/>
+  <path d="M1680 800 V760 H1720 V736" class="dashed"/>
+  <text x="1580" y="779" class="mono">critical ticket event</text>
+
+  <rect x="1450" y="558" width="250" height="72" class="box external"/><text x="1575" y="586" text-anchor="middle" class="label">LLM / embeddings</text><text x="1575" y="609" text-anchor="middle" class="small">OpenAI-compatible provider</text>
+  <path d="M1450 594 H1370" class="dashed"/><text x="1380" y="580" class="mono">prompt / vectors</text>
+  <rect x="1450" y="646" width="250" height="72" class="box external"/><text x="1575" y="674" text-anchor="middle" class="label">n8n</text><text x="1575" y="697" text-anchor="middle" class="small">optional, non-blocking webhook</text>
+  <path d="M1570 736 V718" class="dashed"/>
+
+  <text x="1710" y="82" text-anchor="end" class="mono">SOLID = request/data | DASHED = async/external</text>
+</svg>

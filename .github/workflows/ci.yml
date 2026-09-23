@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: factoryai_test
+          POSTGRES_USER: factoryai
+          POSTGRES_PASSWORD: factoryai
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U factoryai -d factoryai_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: apps/api/pyproject.toml
+      - name: Install backend dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -e "./apps/api[dev]"
+      - name: Run clean migrations
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql+asyncpg://factoryai:factoryai@localhost:5432/factoryai_test
+        run: python -m alembic upgrade head
+      - name: Verify pgvector extension
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql+asyncpg://factoryai:factoryai@localhost:5432/factoryai_test
+        run: |
+          python - <<'PY'
+          import asyncio
+          import asyncpg
+
+          async def main():
+              connection = await asyncpg.connect("postgresql://factoryai:factoryai@localhost:5432/factoryai_test")
+              try:
+                  extension = await connection.fetchval("SELECT extname FROM pg_extension WHERE extname = 'vector'")
+                  assert extension == "vector"
+              finally:
+                  await connection.close()
+
+          asyncio.run(main())
+          PY
+      - name: Run backend tests with coverage
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql+asyncpg://factoryai:factoryai@localhost:5432/factoryai_test
+          FACTORYAI_TEST_DATABASE_URL: postgresql+asyncpg://factoryai:factoryai@localhost:5432/factoryai_test
+          JWT_SECRET: ci-only-factoryai-jwt-secret
+          N8N_WEBHOOK_URL: ""
+          LLM_API_KEY: ""
+        run: python -m pytest -q --cov=app --cov-report=term-missing --cov-report=xml
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: apps/api/coverage.xml
+          if-no-files-found: error
+
+  frontend:
+    name: Frontend lint, typecheck, and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: apps/web
+        run: npm ci
+      - name: Run frontend lint
+        working-directory: apps/web
+        run: npm run lint
+      - name: Run frontend typecheck
+        working-directory: apps/web
+        run: npm run typecheck
+      - name: Build frontend
+        working-directory: apps/web
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+        run: npm run build

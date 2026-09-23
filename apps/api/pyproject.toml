@@ -17,10 +17,24 @@ dependencies = [
   "pypdf>=5,<6",
   "pgvector>=0.3,<1",
   "httpx>=0.27,<1",
+  "langgraph>=0.2,<1",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<9", "httpx>=0.27,<1", "ruff>=0.8,<1"]
+dev = ["pytest>=8,<9", "pytest-cov>=6,<7", "httpx>=0.27,<1", "ruff>=0.8,<1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-config"
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+omit = ["app/db/base.py", "app/ai/graphs/benchmarks.py"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]
 
 [tool.ruff]
 line-length = 100

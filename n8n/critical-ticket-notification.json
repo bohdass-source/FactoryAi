@@ -1,0 +1,10 @@
+{
+  "name": "FactoryAI critical ticket notification",
+  "nodes": [
+    {"parameters": {"httpMethod": "POST", "path": "factoryai-events", "responseMode": "onReceived"}, "name": "FactoryAI Webhook", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [260, 300]},
+    {"parameters": {"conditions": {"string": [{"value1": "={{$json.ticket.priority}}", "operation": "equals", "value2": "critical"}]}}, "name": "Critical only", "type": "n8n-nodes-base.if", "typeVersion": 2, "position": [500, 300]},
+    {"parameters": {"assignments": {"assignments": [{"name": "message", "value": "=Critical ticket: {{$json.ticket.title}} on {{$json.machine.machine_code}}", "type": "string"}]}}, "name": "Format notification", "type": "n8n-nodes-base.set", "typeVersion": 3, "position": [740, 220]},
+    {"parameters": {"respondWith": "json", "responseBody": "={\"received\": true, \"message\": $json.message}"}, "name": "Demo notification response", "type": "n8n-nodes-base.respondToWebhook", "typeVersion": 1, "position": [980, 220]}
+  ],
+  "connections": {"FactoryAI Webhook": {"main": [[{"node": "Critical only", "type": "main", "index": 0}]]}, "Critical only": {"main": [[{"node": "Format notification", "type": "main", "index": 0}], []]}, "Format notification": {"main": [[{"node": "Demo notification response", "type": "main", "index": 0}]]}}
+}

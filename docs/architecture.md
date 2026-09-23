@@ -8,16 +8,18 @@ FactoryAI is a modular monolith: Next.js frontend, FastAPI backend, and PostgreS
 flowchart LR
   Browser --> Next[Next.js App Router]
   Next --> API[FastAPI /api/v1]
+  API --> Auth[httpOnly JWT cookie]
   API --> Services[Domain services]
   Services --> Repos[Repositories]
   Repos --> DB[(PostgreSQL 16 + pgvector)]
-  API --> Docs[Document pipeline]
+  API --> Docs[PDF pipeline / BackgroundTask]
   Docs --> DB
-  API --> Graph[LangGraph router]
-  Graph --> RAG[RAG retriever]
-  Graph --> SQL[Allow-listed SQL tools]
-  Graph --> LLM[LLM provider]
-  API -. critical-ticket webhook .-> N8N[n8n]
+  API --> Graph[LangGraph orchestration]
+  Graph --> RAG[RAG / pgvector retriever]
+  Graph --> SQL[Approved read-only SQL tools]
+  Graph --> Agent[Fixed Maintenance Agent]
+  Graph --> LLM[OpenAI-compatible LLM / embeddings]
+  API -. optional critical-ticket webhook .-> N8N[n8n]
 ```
 
 ## Backend boundaries
@@ -28,11 +30,13 @@ Routes do not contain SQL or business logic. LLM calls are only made from `ai`. 
 
 ## Core flows
 
-Auth: register -> password hash -> user row; login -> JWT; protected route -> bearer token -> current-user dependency.
+Auth: register -> password hash -> user row; login -> JWT in an httpOnly cookie; protected route -> current-user dependency. Bearer compatibility remains available for API clients.
 
-Documents: multipart PDF -> magic-byte and size validation -> document row -> background processing -> extract -> clean -> chunk -> embed -> chunks -> ready. Any failure records `failed` and an error message.
+Documents: multipart PDF -> magic-byte and size validation (25 MB maximum) -> document row -> `BackgroundTasks` processing -> `pypdf` extraction -> clean/chunk -> embeddings -> PostgreSQL/pgvector chunks -> ready. Upload binaries live in the Docker `uploads_data` volume, not PostgreSQL. Any failure records `failed` and an error message.
 
-AI: question -> classify route -> retrieve documents and/or execute an allow-listed read-only tool -> compose context -> generate answer with sources -> persist conversation/message.
+AI: question -> fixed LangGraph Router -> RAG, DATABASE, HYBRID, or fallback -> retrieve owner-scoped documents and/or execute approved read-only SQL tools -> compose evidence -> generate answer with sources -> persist conversation/message. The separate Maintenance Agent is a fixed read-only evidence workflow over machine history, failures, tickets, and documentation. `AI_PROVIDER=external` is the default OpenAI-compatible provider mode; explicit `AI_PROVIDER=demo` provides deterministic offline chat and embeddings for local development and portfolio demonstrations while retaining the same graph, tools, retrieval, and persistence flows.
+
+Delivery: Docker Compose manages PostgreSQL, Alembic migration, API, frontend, and optional n8n. GitHub Actions independently verifies PostgreSQL/pgvector migrations, pytest/coverage, frontend lint, typecheck, and production build.
 
 ## API namespaces
 

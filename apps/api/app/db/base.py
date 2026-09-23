@@ -149,6 +149,7 @@ class AIMessage(Base):
     conversation_id: Mapped[UUID] = mapped_column(ForeignKey("ai_conversations.id", ondelete="CASCADE"), index=True)
     role: Mapped[str] = mapped_column(String(20))
     content: Mapped[str] = mapped_column(Text)
+    route: Mapped[str | None] = mapped_column(String(20), index=True)
     tools_used: Mapped[list] = mapped_column(JSONB, default=list)
     sources: Mapped[list] = mapped_column(JSONB, default=list)
     latency_ms: Mapped[int | None] = mapped_column(Integer)
