@@ -4,7 +4,7 @@ from typing import Any
 from langgraph.graph import END, START, StateGraph
 
 from app.ai.graphs.state import AgentState
-from app.ai.router import RouteDecision, classify_question
+from app.ai.router import RouteDecision, classify_question, extract_machine_code
 from app.ai.tools import execute_tool, tool_registry
 
 
@@ -20,7 +20,9 @@ def _tool_input(question: str, tool_name: str) -> dict:
     if tool_name == "get_critical_tickets":
         return {}
     if tool_name == "list_machine_failures":
-        machine_code = next((part.upper() for part in question.split() if part.lower().startswith("m-") and part[2:].isdigit()), "")
+        machine_code = extract_machine_code(question)
+        if machine_code is None:
+            raise GraphToolError("list_machine_failures requires a machine code")
         return {"machine_code": machine_code, "days": 90, "limit": 20}
     return {"days": 90}
 
